@@ -106,12 +106,15 @@
             padding: 2px 6px;
             border-radius: 4px;
         }
-        .email-status {
-            font-size: 12px;
-            color: #2e7d32;
-            margin-top: 5px;
+        .email-hint {
+            font-size: 13px;
+            color: #e65100;
+            margin-top: 10px;
             font-weight: bold;
             text-align: center;
+            background-color: #fff3e0;
+            padding: 8px;
+            border-radius: 6px;
             display: none;
         }
     </style>
@@ -128,7 +131,7 @@
         <div class="security-panel" id="security-box" style="display: none;">
             <div>驗證時間：<span id="security-time">-</span></div>
             <div>官方防偽安全碼：<span class="security-code" id="security-md5">-</span></div>
-            <div class="email-status" id="email-status-text">📨 結果已自動同步發送至主辦方信箱...</div>
+            <div class="email-hint" id="email-hint-box">已自動填寫認證信！請於彈出的視窗中點擊「傳送」發送給主辦方。</div>
         </div>
     </div>
 
@@ -181,7 +184,6 @@
     function drawStage3() {
         let availableProps = [...allProps];
         
-        // 修正後的安全排除邏輯
         if (currentPlay && currentPlay === "自己來") {
             availableProps = availableProps.filter(p => p !== "手銬" && p !== "牽繩" && p !== "皮鞭" && p !== "分腿器" && p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）");
         }
@@ -204,4 +206,21 @@
         document.getElementById('draw-count').innerText = totalDraws;
 
         let now = new Date();
-        let timeStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(
+        let timeStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0') + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0') + ":" + String(now.getSeconds()).padStart(2, '0') + "." + now.getMilliseconds();
+        let token = generateSecureToken(currentScene, currentPlay, currentProp, currentRole, totalDraws, timeStr);
+        
+        document.getElementById('security-time').innerText = timeStr;
+        document.getElementById('security-md5').innerText = token;
+        document.getElementById('security-box').style.display = "block";
+        document.getElementById('email-hint-box').style.display = "block";
+
+        // 100% 原生安全喚起信箱，零外掛，絕對不卡死
+        const emailSubject = encodeURIComponent(`🌱 老師 15k 賀圖抽獎結果 - 第 ${totalDraws} 聯`);
+        const emailBody = encodeURIComponent(
+            `🔒 認證抽獎聯數：第 ${totalDraws} 聯\n` +
+            `🎬 插畫場景：${currentScene}\n` +
+            `💋 PLAY 互動：${currentPlay}\n` +
+            `⛓️ 畫面道具：${currentProp}\n` +
+            `⚡ 攻受定位：${currentRole}\n\n` +
+            `📅 驗證時間：${timeStr}\n` +
+            `🔑 官方防
