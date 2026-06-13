@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lucky Draw</title>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/npm/email.min.js"></script>
     <style>
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -214,28 +213,38 @@
     }
 
     function sendEmailNotification(timeStr, token) {
-        const templateParams = {
-            draw_count: totalDraws,
-            scene: currentScene,
-            play: currentPlay,
-            prop: currentProp,
-            role: currentRole,
-            time: timeStr,
-            security_code: token,
-            to_email: 'luka19931214@gmail.com'
+        // 使用原生的 fetch 送信，完全不下載任何外部 JS，按鈕絕對不會卡死
+        const formData = {
+            "抽獎聯數": `第 ${totalDraws} 聯`,
+            "插畫場景": currentScene,
+            "PLAY互動": currentPlay,
+            "畫面道具": currentProp,
+            "攻受定位": currentRole,
+            "驗證時間": timeStr,
+            "官方防偽安全碼": token,
+            "_replyto": "luka19931214@gmail.com"
         };
 
-        emailjs.send('service_7zri75q', 'template_vuy5n1i', templateParams)
-            .then(function(response) {
+        fetch('https://formsubmit.co/ajax/luka19931214@gmail.com', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => {
+            if (response.ok) {
                 document.getElementById('email-status-text').innerText = "📨 結果已成功同步發送至主辦方信箱！";
-            }, function(error) {
-                document.getElementById('email-status-text').innerText = "❌ 信件同步失敗，請手動錄影留存。";
-                console.log('FAILED...', error);
-            });
+            } else {
+                document.getElementById('email-status-text').innerText = "❌ 信件同步異常，請手動截圖留存。";
+            }
+        })
+        .catch(error => {
+            document.getElementById('email-status-text').innerText = "❌ 網路連線異常，請手動截圖留存。";
+            console.log('Error:', error);
+        });
     }
-
-    // 移至最底部安全載入：初始化 EmailJS 金鑰
-    emailjs.init("v_u_moLb5zpt0I-uS");
 </script>
 
 </body>
