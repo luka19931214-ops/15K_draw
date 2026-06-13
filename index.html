@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌱 老師 15k 祝賀企劃 - 終極防偽四階段抽獎器</title>
+    <title>Lucky Draw</title>
+    <!-- 引入免費發信專用的 EmailJS 官方套件 -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/npm/email.min.js"></script>
     <style>
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -106,6 +108,14 @@
             padding: 2px 6px;
             border-radius: 4px;
         }
+        .email-status {
+            font-size: 12px;
+            color: #2e7d32;
+            margin-top: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -120,6 +130,7 @@
         <div class="security-panel" id="security-box" style="display: none;">
             <div>驗證時間：<span id="security-time">-</span></div>
             <div>官方防偽安全碼：<span class="security-code" id="security-md5">-</span></div>
+            <div class="email-status" id="email-status-text">📨 結果已自動同步發送至主辦方信箱...</div>
         </div>
     </div>
 
@@ -130,14 +141,12 @@
 </div>
 
 <script>
-    const scenes = ["餐桌", "流理台", "溫泉旅館", "浴室 / 浴缸", "車內（後座）"];
-    
-    // 已拿掉控射
-    const plays = ["自己來", "壁咚", "啃咬", "舌吻", "鏡子反射（看著鏡子）", "蒙眼（遮蔽視覺）", "挑逗 / 調情", "耳語 / 輕咬耳朵", "制服 / 力量壓制（如抓手腕、扯領帶）"];
-    
-    const allProps = ["五花大綁（坐在椅子上）", "項圈", "牽繩", "皮鞭", "門板登山扣", "尾巴", "玩具", "分腿器", "鏡子（對著鏡子）", "領帶 / 絲帶（束縛或拉扯用）", "冰塊", "手銬", "低溫蠟燭"];
+    // 初始化 EmailJS (這裡需要填入您的公共金鑰，稍後教學會說明)
+    // emailjs.init("您的_PUBLIC_KEY_");
 
-    // 已拿掉互攻
+    const scenes = ["餐桌", "流理台", "溫泉旅館", "浴室 / 浴缸", "車內（後座）"];
+    const plays = ["自己來", "壁咚", "啃咬", "舌吻", "鏡子反射（看著鏡子）", "蒙眼（遮蔽視覺）", "挑逗 / 調情", "耳語 / 輕咬耳朵", "制服 / 力量壓制（如抓手腕、扯領帶）"];
+    const allProps = ["五花大綁（坐在椅子上）", "項圈", "牽繩", "皮鞭", "門板登山扣", "尾巴", "玩具", "分腿器", "鏡子（對著鏡子）", "領帶 / 絲帶（束縛或拉扯用）", "冰塊", "手銬", "低溫蠟燭"];
     const roles = ["草攻 / 蛇受", "蛇攻 / 草受"];
 
     let totalDraws = 0;
@@ -150,7 +159,6 @@
         return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // 防偽雜湊生成器 (防止竄改網頁元素)
     function generateSecureToken(s, p, pr, r, count, time) {
         let text = `${s}|${p}|${pr}|${r}|${count}|${time}|Pennisetum15k`;
         let hash = 0;
@@ -163,75 +171,74 @@
 
     function drawStage1() {
         currentScene = getRandomElement(scenes);
-        
-        document.getElementById('result-content').innerHTML = `
-            <div class="result-item">🎬 ［階段一］插畫場景：<span>${currentScene}</span></div>
-        `;
-        
+        document.getElementById('result-content').innerHTML = `<div class="result-item">🎬 ［階段一］插畫場景：<span>${currentScene}</span></div>`;
         document.getElementById('btn-1').disabled = true;
         document.getElementById('btn-2').disabled = false;
     }
 
     function drawStage2() {
         currentPlay = getRandomElement(plays);
-        
-        document.getElementById('result-content').innerHTML += `
-            <div class="result-item">💋 ［階段二］PLAY 互動：<span>${currentPlay}</span></div>
-        `;
-        
+        document.getElementById('result-content').innerHTML += `<div class="result-item">💋 ［階段二］PLAY 互動：<span>${currentPlay}</span></div>`;
         document.getElementById('btn-2').disabled = true;
         document.getElementById('btn-3').disabled = false;
     }
 
     function drawStage3() {
         let availableProps = [...allProps];
-        
-        // 邏輯排他 1：自己來，排除雙人強制拘束或互動道具
         if (currentPlay === "自己來") {
-            availableProps = availableProps.filter(p => 
-                p !== "手銬" && p !== "牽繩" && p !== "皮鞭" && p !== "分腿器" && p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）"
-            );
+            availableProps = availableProps.filter(p => p !== "手銬" && p !== "牽繩" && p !== "皮鞭" && p !== "分腿器" && p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）");
         }
-        
-        // 邏輯排他 2：車內空間限制
         if (currentScene === "車內（後座）") {
-            availableProps = availableProps.filter(p => 
-                p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）" && p !== "分腿器"
-            );
+            availableProps = availableProps.filter(p => p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）" && p !== "分腿器");
         }
-
         currentProp = getRandomElement(availableProps);
-        
-        document.getElementById('result-content').innerHTML += `
-            <div class="result-item">⛓️ ［階段三］畫面道具：<span>${currentProp}</span></div>
-        `;
-        
+        document.getElementById('result-content').innerHTML += `<div class="result-item">⛓️ ［階段三］畫面道具：<span>${currentProp}</span></div>`;
         document.getElementById('btn-3').disabled = true;
         document.getElementById('btn-4').disabled = false;
     }
 
     function drawStage4() {
         currentRole = getRandomElement(roles);
-        
-        document.getElementById('result-content').innerHTML += `
-            <div class="result-item">⚡ ［階段四］攻受定位：<span>${currentRole}</span></div>
-        `;
-        
+        document.getElementById('result-content').innerHTML += `<div class="result-item">⚡ ［階段四］攻受定位：<span>${currentRole}</span></div>`;
         document.getElementById('btn-4').disabled = true;
 
-        // 四階段走完才算一聯
         totalDraws++;
         document.getElementById('draw-count').innerText = totalDraws;
 
-        // 產出不可逆的時間與防偽編碼
         let now = new Date();
         let timeStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0') + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0') + ":" + String(now.getSeconds()).padStart(2, '0') + "." + now.getMilliseconds();
-        
         let token = generateSecureToken(currentScene, currentPlay, currentProp, currentRole, totalDraws, timeStr);
         
         document.getElementById('security-time').innerText = timeStr;
         document.getElementById('security-md5').innerText = token;
         document.getElementById('security-box').style.display = "block";
+
+        // 【自動發信核心邏輯】
+        sendEmailNotification(timeStr, token);
+    }
+
+    function sendEmailNotification(timeStr, token) {
+        // 如果您設定好了 EmailJS，將下方註解拿掉即可自動連線發信
+        /*
+        const templateParams = {
+            draw_count: totalDraws,
+            scene: currentScene,
+            play: currentPlay,
+            prop: currentProp,
+            role: currentRole,
+            time: timeStr,
+            security_code: token,
+            to_email: 'luka19931214@gmail.com'
+        };
+
+        emailjs.send('您的_SERVICE_ID_', '您的_TEMPLATE_ID_', templateParams)
+            .then(function(response) {
+                document.getElementById('email-status-text').innerText = "📨 結果已成功同步發送至主辦方信箱！";
+            }, function(error) {
+                document.getElementById('email-status-text').innerText = "❌ 信件同步失敗，請手動錄影留存。";
+                console.log('FAILED...', error);
+            });
+        */
     }
 </script>
 
