@@ -180,12 +180,15 @@
 
     function drawStage3() {
         let availableProps = [...allProps];
-        if (currentPlay === "自己來") {
+        
+        // 修正後的安全排除邏輯
+        if (currentPlay && currentPlay === "自己來") {
             availableProps = availableProps.filter(p => p !== "手銬" && p !== "牽繩" && p !== "皮鞭" && p !== "分腿器" && p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）");
         }
-        if (currentScene === "車內（後座）") {
+        if (currentScene && currentScene === "車內（後座）") {
             availableProps = availableProps.filter(p => p !== "門板登山扣" && p !== "五花大綁（坐在椅子上）" && p !== "分腿器");
         }
+        
         currentProp = getRandomElement(availableProps);
         document.getElementById('result-content').innerHTML += `<div class="result-item">⛓️ ［階段三］畫面道具：<span>${currentProp}</span></div>`;
         document.getElementById('btn-3').disabled = true;
@@ -201,51 +204,4 @@
         document.getElementById('draw-count').innerText = totalDraws;
 
         let now = new Date();
-        let timeStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2, '0') + "-" + String(now.getDate()).padStart(2, '0') + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0') + ":" + String(now.getSeconds()).padStart(2, '0') + "." + now.getMilliseconds();
-        let token = generateSecureToken(currentScene, currentPlay, currentProp, currentRole, totalDraws, timeStr);
-        
-        document.getElementById('security-time').innerText = timeStr;
-        document.getElementById('security-md5').innerText = token;
-        document.getElementById('security-box').style.display = "block";
-        document.getElementById('email-status-text').style.display = "block";
-
-        sendEmailNotification(timeStr, token);
-    }
-
-    function sendEmailNotification(timeStr, token) {
-        // 使用原生的 fetch 送信，完全不下載任何外部 JS，按鈕絕對不會卡死
-        const formData = {
-            "抽獎聯數": `第 ${totalDraws} 聯`,
-            "插畫場景": currentScene,
-            "PLAY互動": currentPlay,
-            "畫面道具": currentProp,
-            "攻受定位": currentRole,
-            "驗證時間": timeStr,
-            "官方防偽安全碼": token,
-            "_replyto": "luka19931214@gmail.com"
-        };
-
-        fetch('https://formsubmit.co/ajax/luka19931214@gmail.com', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(formData)
-        })
-        .then(response => {
-            if (response.ok) {
-                document.getElementById('email-status-text').innerText = "📨 結果已成功同步發送至主辦方信箱！";
-            } else {
-                document.getElementById('email-status-text').innerText = "❌ 信件同步異常，請手動截圖留存。";
-            }
-        })
-        .catch(error => {
-            document.getElementById('email-status-text').innerText = "❌ 網路連線異常，請手動截圖留存。";
-            console.log('Error:', error);
-        });
-    }
-</script>
-
-</body>
-</html>
+        let timeStr = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(
