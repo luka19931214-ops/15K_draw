@@ -140,9 +140,6 @@
 </div>
 
 <script>
-    // 使用您的 Public Key 初始化 EmailJS
-    emailjs.init("v_u_moLb5zpt0I-uS");
-
     const scenes = ["餐桌", "流理台", "溫泉旅館", "浴室 / 浴缸", "車內（後座）"];
     const plays = ["自己來", "壁咚", "啃咬", "舌吻", "鏡子反射（看著鏡子）", "蒙眼（遮蔽視覺）", "挑逗 / 調情", "耳語 / 輕咬耳朵", "制服 / 力量壓制（如抓手腕、扯領帶）"];
     const allProps = ["五花大綁（坐在椅子上）", "項圈", "牽繩", "皮鞭", "門板登山扣", "尾巴", "玩具", "分腿器", "鏡子（對著鏡子）", "領帶 / 絲帶（束縛或拉扯用）", "冰塊", "手銬", "低溫蠟燭"];
@@ -211,8 +208,8 @@
         document.getElementById('security-time').innerText = timeStr;
         document.getElementById('security-md5').innerText = token;
         document.getElementById('security-box').style.display = "block";
+        document.getElementById('email-status-text').style.display = "block";
 
-        // 正式啟用並填入您的 Service ID 與 Template ID 執行自動發信
         sendEmailNotification(timeStr, token);
     }
 
@@ -236,6 +233,9 @@
                 console.log('FAILED...', error);
             });
     }
+
+    // 移至最底部安全載入：初始化 EmailJS 金鑰
+    emailjs.init("v_u_moLb5zpt0I-uS");
 </script>
 
 </body>
